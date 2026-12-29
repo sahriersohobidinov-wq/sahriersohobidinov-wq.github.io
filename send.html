@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Отправить цветок</title>
+<style>
+:root{color-scheme:dark}body{margin:0;padding:24px;background:#000;color:#fff;font:18px system-ui}
+input,button{box-sizing:border-box;width:100%;padding:16px;margin:8px 0;border-radius:12px;border:1px solid #555;background:#1c1c1e;color:#fff;font:18px system-ui}
+button{border-color:#ff4f93}
+</style></head><body>
+<p>Вставь токен бота и нажми кнопку. Токен уходит только в Telegram и нигде не сохраняется.</p>
+<input id="t" type="password" placeholder="токен бота" autocomplete="off">
+<button id="f">Найти чаты</button>
+<div id="list"></div><p id="m"></p>
+<script>
+const api=async(method,body)=>{
+ const r=await fetch(`https://api.telegram.org/bot${t.value.replace(/\s/g,'')}/${method}`,body&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json();if(!j.ok)throw Error(j.description);return j.result};
+const fail=e=>m.textContent='Не получилось: '+e.message+'. Проверь токен и интернет.';
+f.onclick=async()=>{
+ m.textContent='Ищу…';list.textContent='';
+ try{
+  const chats=new Map((await api('getUpdates')).filter(u=>u.message).map(u=>[u.message.chat.id,u.message.chat]));
+  m.textContent=chats.size?'Нажми на того, кому отправить:':'Пусто. Напиши боту «привет» и нажми «Найти чаты» ещё раз.';
+  for(const c of chats.values()){
+   const b=document.createElement('button');b.textContent='Отправить: '+(c.first_name||c.username||c.id);
+   b.onclick=async()=>{try{
+    await api('sendMessage',{chat_id:c.id,text:'<i>для тебя 🌸</i>',parse_mode:'HTML',reply_markup:{inline_keyboard:[[{text:'открыть',web_app:{url:'https://sahriersohobidinov-wq.github.io/'}}]]}});
+    m.textContent='Отправлено ✅ Открой чат с ботом.'}catch(e){fail(e)}};
+   list.append(b)}
+ }catch(e){fail(e)}
+};
+</script></body></html>
