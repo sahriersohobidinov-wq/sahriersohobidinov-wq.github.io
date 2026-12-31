@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тюльпан для Сумаи</title>
+<style>
+:root{color-scheme:dark}html,body{margin:0;height:100%;background:#000;overflow:hidden;font:14px Menlo,monospace;color:#fff}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#i{position:fixed;left:24px;right:24px;top:32%}
+p{min-height:1.4em;margin:12px 0}
+button{background:#6d0020;border:1px solid #ff2d55;color:#fff;font:bold 14px Menlo,monospace;padding:14px 26px;box-shadow:0 0 24px #ff003c66}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="i"><p style="text-align:center">Сумая, для тебя есть подарок</p><button style="display:block;margin:auto" id="go">💐 ОТКРЫТЬ</button></div>
+<script>
+const W=["Красотка", "Милашка", "Куколка", "Богиня", "Принцесса", "Очаровашка", "Шикарная", "Великолепная", "Безупречная", "Нежная", "Яркая", "Прекрасная", "Восхитительная", "Обворожительная", "Неповторимая", "Солнечная", "Роскошная", "Изумительная", "Грациозная", "Обаятельная", "Ангельская", "Волшебная", "Чудесная", "Стильная", "Элегантная", "Невероятная", "Бесподобная", "Привлекательная", "Лучезарная", "Нежнейшая", "Сладкая", "Драгоценная", "Утончённая", "Идеальная", "Незабываемая", "Очаровательная", "Ослепительная", "Прелестная", "Милая", "Любимая", "Желанная", "Замечательная", "Фантастическая", "Уникальная", "Сказочная", "Неподражаемая", "Эстетичная", "Обалденная", "Роскошнейшая", "Цветочек", "Солнышко", "Звёздочка", "Ласточка", "Красавица", "Совершенство", "Вдохновение", "Сияние", "Мечта", "Восторг", "❤️", "✨"];
+const x=c.getContext('2d');let w,h,U,start;
+const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+const CODE=['def bloom(tulip, t):','    for petal in tulip:','        petal.unfold(t)','        petal.light(sun)','    tulip.glow(pink)','','tulip = Tulip("для тебя, Сумая")','while True:','    bloom(tulip, time())'];
+function build(){const r=Math.min(devicePixelRatio,3);w=innerWidth;h=innerHeight;c.width=w*r;c.height=h*r;x.setTransform(r,0,0,r,0,0);U=Math.min(w/32,h/56)}
+function petal(ang,len,wid,c1,c2,c3){
+ x.save();x.rotate(ang);x.beginPath();x.moveTo(0,0);
+ x.bezierCurveTo(-wid*1.25,-len*.08,-wid*1.05,-len*.72,0,-len);x.bezierCurveTo(wid*1.05,-len*.72,wid*1.25,-len*.08,0,0);
+ const g=x.createLinearGradient(-wid,0,wid,-len);g.addColorStop(0,c1);g.addColorStop(.55,c2);g.addColorStop(1,c3);
+ x.shadowColor='#0009';x.shadowBlur=U*1.2;x.fillStyle=g;x.fill();x.shadowBlur=0;x.strokeStyle='#ffe0ea';x.lineWidth=U*.22;x.stroke();
+ x.clip();x.strokeStyle='#ffffff26';x.lineWidth=U*.08;
+ for(let i=-3;i<=3;i++){x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(i*wid*.36,-len*.5,i*wid*.08,-len*.96);x.stroke()}
+ x.fillStyle='#ffb3cc';x.font=`bold ${U*.8}px Menlo,monospace`;x.textAlign='center';
+ for(let a=2;a<13;a++){const u=a/13.5,half=wid*Math.sin(u*2.7+.25)*.8;for(let q=-2;q<=2;q++){x.globalAlpha=.3+((a*3+q+9)%5)*.13;x.fillText('длятебясумая'[(a*5+q+12)%12],q*half/2.3,-len*u)}}
+ x.restore();
+}
+function leaf(side,g,sway){
+ x.save();x.rotate(side*(.05+sway));x.scale(g*side,g);x.beginPath();x.moveTo(0,0);
+ x.bezierCurveTo(U*8,-U*3,U*9,-U*13,U*6.5,-U*21);x.bezierCurveTo(U*5,-U*12,U*1,-U*8,0,0);
+ const q=x.createLinearGradient(0,0,U*7,-U*18);q.addColorStop(0,'#0f4d25');q.addColorStop(1,'#4fbf63');x.fillStyle=q;x.fill();
+ x.strokeStyle='#a8e6a866';x.lineWidth=U*.12;x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(U*5.5,-U*9,U*6.5,-U*21);x.stroke();x.restore();
+}
+function frame(now){
+ start??=now;const t=(now-start)/1000,cx=w/2,base=h*.74,sway=Math.sin(t*1.1)*.025;
+ const stem=ease(t/2.5),open=ease((t-2.8)/3.5),bud=ease((t-1.8)/1.4);
+ x.clearRect(0,0,w,h);x.textAlign='center';x.textBaseline='middle';
+ const halo=x.createRadialGradient(cx,h*.4,0,cx,h*.4,20*U);halo.addColorStop(0,`rgba(255,45,110,${.3*open})`);halo.addColorStop(1,'transparent');x.fillStyle=halo;x.fillRect(0,0,w,h);
+ for(let i=0;i<60;i++){const q=(i*.137+t*(.025+i%5*.008))%1;x.globalAlpha=.7*Math.sin(q*3.14);x.fillStyle=i%2?'#ffd86b':'#ff8fb0';x.font=`${5+i%4*3}px system-ui`;x.fillText(i%3?'✦':'♥',(i*97.3)%w+Math.sin(t+i)*12,h*(1-q))}
+ x.globalAlpha=1;
+ const top=base-18*U*stem,tx=cx+Math.sin(t*1.1)*U*.7;
+ x.strokeStyle='#2f8f45';x.lineWidth=U*1.1;x.lineCap='round';x.beginPath();x.moveTo(cx,base);x.quadraticCurveTo(cx-U*2,(base+top)/2,tx,top);x.stroke();
+ x.save();x.translate(cx,base);leaf(-1,ease((t-.6)/2),sway);leaf(1,ease((t-1)/2),sway);x.restore();
+ if(bud){
+  x.save();x.translate(tx,top+U*.6);x.scale(bud,bud);x.rotate(sway);
+  const L=13*U,D='#6b0026',M='#d81b60',T='#ff8ab0';
+  petal(0,L*1.04,5*U,D,'#a80f45','#ff6f9e');
+  petal(-.62*open-.06,L*.98,4.6*U,D,'#bd1250','#ff7aa6');petal(.62*open+.06,L*.98,4.6*U,D,'#bd1250','#ff7aa6');
+  if(open>.3){x.save();x.globalAlpha=ease((open-.3)/.5);x.strokeStyle='#ffcf4d';x.lineWidth=U*.3;
+   for(let i=-2;i<=2;i++){x.beginPath();x.moveTo(0,-U*2);x.quadraticCurveTo(i*U*.6,-L*.5,i*U*1.3,-L*(.72-Math.abs(i)*.03));x.stroke();x.fillStyle='#ffe27a';x.beginPath();x.arc(i*U*1.3,-L*(.72-Math.abs(i)*.03),U*.42,0,7);x.fill()}x.restore()}
+  petal(-.3*open-.04,L*(.96-.3*open),4.8*U,D,M,T);petal(.3*open+.04,L*(.96-.3*open),4.8*U,D,M,T);
+  petal(0,L*(.92-.34*open),4.4*U,D,M,'#ffa3c0');
+  x.restore();
+ }
+ x.shadowColor='#ff2d62';x.shadowBlur=14;x.fillStyle='#ffd9e8';x.font=`${2.5*U}px Menlo,monospace`;
+ x.fillText('для тебя, Сумая 🌷'.slice(0,t*6|0),cx,h*.09,w*.94);x.shadowBlur=0;
+ const pw=Math.min(w*.9,30*U),ph=11*U,px=cx-pw/2,py=h-ph-2*U;
+ x.fillStyle='#0d0d14';x.fillRect(px,py,pw,ph);
+ ['#ff5f57','#febc2e','#28c840'].forEach((col,i)=>{x.fillStyle=col;x.beginPath();x.arc(px+U*(1.2+i*1.3),py+U*1.2,U*.4,0,7);x.fill()});
+ x.textAlign='left';x.font=`${1.25*U}px Menlo,monospace`;const n=t*1.5|0;
+ for(let i=0;i<5;i++){const k=Math.max(0,n-4)+i;if(k>n)break;x.fillStyle=k===n?'#ff8fbb':'#8b90a8';x.fillText(CODE[k%CODE.length],px+U,py+U*3.4+i*U*1.7)}
+ requestAnimationFrame(frame);
+}
+let on=false;
+document.onclick=()=>{if(on)return;on=true;i.remove();build();addEventListener('resize',build);requestAnimationFrame(frame)};
+</script></body></html>
