@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Секретное сообщение</title>
+<style>
+:root{color-scheme:dark}html,body{margin:0;height:100%;background:#000;overflow:hidden;font:14px Menlo,monospace;color:#fff}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#i{position:fixed;left:24px;right:24px;top:32%}
+p{min-height:1.4em;margin:12px 0}
+button{background:#6d0020;border:1px solid #ff2d55;color:#fff;font:bold 14px Menlo,monospace;padding:14px 26px;box-shadow:0 0 24px #ff003c66}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="i"><p id="a" style="color:#ff2d55"></p><p id="b"></p><p id="d" style="font-style:italic"></p><button id="go">🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</button></div>
+<script>
+const type=(el,s,delay)=>setTimeout(()=>{let n=0;const id=setInterval(()=>{el.textContent=s.slice(0,++n);if(n>=s.length)clearInterval(id)},28)},delay);
+type(a,'[system] Запускаю heart.protocol…',200);type(b,'[status] ГОТОВО',1300);type(d,'> Несколько слов о тебе, открой их',2000);
+const W=["Красотка", "Милашка", "Куколка", "Богиня", "Принцесса", "Очаровашка", "Шикарная", "Великолепная", "Безупречная", "Нежная", "Яркая", "Прекрасная", "Восхитительная", "Обворожительная", "Неповторимая", "Солнечная", "Роскошная", "Изумительная", "Грациозная", "Обаятельная", "Ангельская", "Волшебная", "Чудесная", "Стильная", "Элегантная", "Невероятная", "Бесподобная", "Привлекательная", "Лучезарная", "Нежнейшая", "Сладкая", "Драгоценная", "Утончённая", "Идеальная", "Незабываемая", "Очаровательная", "Ослепительная", "Прелестная", "Милая", "Любимая", "Желанная", "Замечательная", "Фантастическая", "Уникальная", "Сказочная", "Неподражаемая", "Эстетичная", "Обалденная", "Роскошнейшая", "Цветочек", "Солнышко", "Звёздочка", "Ласточка", "Красавица", "Совершенство", "Вдохновение", "Сияние", "Мечта", "Восторг", "❤️", "✨"];
+const x=c.getContext('2d');let start,w,h,S,fs,items,heart,stars;
+const P=t=>[16*Math.sin(t)**3,-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))-2.5];
+const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)},GAP=.38,DUR=1.5;
+function build(){
+ const r=Math.min(devicePixelRatio,3);w=innerWidth;h=innerHeight;c.width=w*r;c.height=h*r;x.setTransform(r,0,0,r,0,0);
+ S=Math.min(w/35,h/48);heart=new Path2D();
+ for(let i=0;i<=200;i++){const[a,b]=P(i/200*6.2832);i?heart.lineTo(a*S,b*S):heart.moveTo(a*S,b*S)}
+ const inside=(a,b)=>x.isPointInPath(heart,a*r,b*r);
+ x.save();x.setTransform(1,0,0,1,0,0);
+ const hit=(a,b)=>x.isPointInPath(heart,a,b);
+ for(fs=S*2;fs>6;fs-=.25){
+  x.font=`800 ${fs}px system-ui`;items=[];let n=0;const row=fs*1.3,gap=fs*.35;
+  for(let y=-14*S;y<13*S&&n<W.length;y+=row){
+   let xs=[];for(let a=-17*S;a<=17*S;a+=S/4)if(hit(a,y))xs.push(a);
+   if(!xs.length)continue;
+   const spans=[];for(const a of xs){const q=spans[spans.length-1];if(q&&a-q[1]<S/2)q[1]=a;else spans.push([a,a])}
+   for(const[a,b]of spans){const line=[];let used=-gap;
+    while(n<W.length){const tw=x.measureText(W[n]).width;if(used+gap+tw>b-a+fs)break;line.push([W[n],tw]);used+=gap+tw;n++}
+    let px=(a+b)/2-used/2;for(const[word,tw]of line){items.push({word,x:px+tw/2,y});px+=tw+gap}}
+  }
+  if(n>=W.length)break;
+ }
+ x.restore();
+ stars=Array.from({length:70},()=>[Math.random()*w,Math.random()*h,Math.random()*6.3,Math.random()*1.6+.4]);
+}
+function frame(now){
+ start??=now;const t=(now-start)/1000,cy=h*.47,end=items.length*GAP+DUR,done=ease(t-end);
+ x.clearRect(0,0,w,h);x.textAlign='center';x.textBaseline='middle';
+ for(const[a,b,p,z]of stars){x.globalAlpha=.2+.6*Math.abs(Math.sin(t*1.3+p));x.fillStyle='#ffd0dc';x.fillRect(a,b,z,z)}
+ const beat=1+done*.05*Math.max(0,Math.sin(t*4.6))**8;
+ items.forEach((o,i)=>{
+  const q=(t-i*GAP)/DUR;if(q<0)return;
+  const side=i%2?1:-1,enter=ease(q/.35),go=ease((q-.55)/.45);
+  const mx=w/2+side*(1-enter)*w,my=cy+(i%2?17:-17)*S;
+  const tx=w/2+o.x*beat,ty=cy+o.y*beat;
+  const X=mx+(tx-mx)*go+Math.sin(go*3.14)*side*S*6,Y=my+(ty-my)*go;
+  const big=Math.min(S*3.2/fs,w*.8/x.measureText(o.word).width);
+  x.save();x.translate(X,Y);x.rotate((1-enter)*side*.6);const k=big+(1-big)*go;x.scale(k,k);
+  x.globalAlpha=Math.min(1,q*4);x.font=`800 ${fs}px system-ui`;
+  x.fillStyle=go<.9?'#fff':i%4?'#ff2d62':'#ff9db6';x.shadowColor='#ff003c';x.shadowBlur=go<1?18:6;
+  x.fillText(o.word,0,0);x.restore();
+ });
+ x.globalAlpha=done;x.fillStyle='#ffd9e3';x.shadowColor='#ff2d62';x.shadowBlur=12;x.font=`italic ${S*2}px Georgia,serif`;
+ x.fillText('это всё о тебе ❤️',w/2,cy+20*S);x.shadowBlur=0;x.globalAlpha=1;
+ requestAnimationFrame(frame);
+}
+let on=false;
+document.onclick=()=>{if(on)return;on=true;i.remove();build();addEventListener('resize',build);requestAnimationFrame(frame)};
+</script></body></html>
