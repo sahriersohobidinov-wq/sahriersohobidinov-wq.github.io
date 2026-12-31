@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Букет для тебя</title>
+<style>
+:root{color-scheme:dark}html,body{margin:0;height:100%;background:#000;overflow:hidden;font:14px Menlo,monospace;color:#fff}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#i{position:fixed;left:24px;right:24px;top:32%}
+p{min-height:1.4em;margin:12px 0}
+button{background:#6d0020;border:1px solid #ff2d55;color:#fff;font:bold 14px Menlo,monospace;padding:14px 26px;box-shadow:0 0 24px #ff003c66}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="i"><p style="text-align:center">Для тебя есть подарок</p><button style="display:block;margin:auto" id="go">💐 ОТКРЫТЬ БУКЕТ</button></div>
+<script>
+const W=["Красотка", "Милашка", "Куколка", "Богиня", "Принцесса", "Очаровашка", "Шикарная", "Великолепная", "Безупречная", "Нежная", "Яркая", "Прекрасная", "Восхитительная", "Обворожительная", "Неповторимая", "Солнечная", "Роскошная", "Изумительная", "Грациозная", "Обаятельная", "Ангельская", "Волшебная", "Чудесная", "Стильная", "Элегантная", "Невероятная", "Бесподобная", "Привлекательная", "Лучезарная", "Нежнейшая", "Сладкая", "Драгоценная", "Утончённая", "Идеальная", "Незабываемая", "Очаровательная", "Ослепительная", "Прелестная", "Милая", "Любимая", "Желанная", "Замечательная", "Фантастическая", "Уникальная", "Сказочная", "Неподражаемая", "Эстетичная", "Обалденная", "Роскошнейшая", "Цветочек", "Солнышко", "Звёздочка", "Ласточка", "Красавица", "Совершенство", "Вдохновение", "Сияние", "Мечта", "Восторг", "❤️", "✨"];
+const x=c.getContext('2d');let w,h,U,roses,start,pick=null,pickAt=0;
+const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)},back=v=>{v=Math.max(0,Math.min(1,v));return 1+2.7*(v-1)**3+1.7*(v-1)**2};
+function rose(hue){
+ const s=document.createElement('canvas');s.width=s.height=420;const g=s.getContext('2d');g.translate(210,210);
+ [[7,200,0],[6,168,.45],[6,136,1],[5,106,.2],[5,78,.8],[4,54,1.5],[3,32,.5]].forEach(([k,R,o],l)=>{
+  for(let i=0;i<k;i++){g.save();g.rotate(o+i*6.2832/k+Math.random()*.15);
+   const a=3.5/k*R;g.beginPath();g.moveTo(0,0);g.bezierCurveTo(a,-R*.15,a*1.05,-R*.95,a*.3,-R);g.quadraticCurveTo(0,-R*.9,-a*.3,-R);g.bezierCurveTo(-a*1.05,-R*.95,-a,-R*.15,0,0);
+   const gr=g.createRadialGradient(0,0,R*.2,0,0,R*1.05);gr.addColorStop(0,`hsl(${hue},85%,${13+l*2}%)`);gr.addColorStop(.7,`hsl(${hue},85%,${36+l*3}%)`);gr.addColorStop(1,`hsl(${hue},95%,${62+l*3}%)`);
+   g.shadowColor='#000a';g.shadowBlur=18;g.fillStyle=gr;g.fill();g.shadowBlur=0;g.strokeStyle=`hsla(${hue},100%,85%,.65)`;g.lineWidth=2.5;g.stroke();g.restore()}
+ });
+ return s;
+}
+const POS=[[0,-13,6.2],[-7.5,-10,5.8],[7.5,-10,5.8],[-3.8,-6,6],[3.8,-6,6],[-11,-4,5.4],[11,-4,5.4],[0,-1,6.2],[-7.5,1,5.6],[7.5,1,5.6],[0,5.5,5.4]];
+const HUE=[345,330,355,335,350,320,340,352,328,358,338];
+function build(){
+ const r=Math.min(devicePixelRatio,3);w=innerWidth;h=innerHeight;c.width=w*r;c.height=h*r;x.setTransform(r,0,0,r,0,0);
+ U=Math.min(w/32,h/52);roses??=POS.map((p,i)=>({p,img:rose(HUE[i]),i}));
+}
+function frame(now){
+ start??=now;const t=(now-start)/1000,cx=w/2,cy=h*.45,base=cy+17*U;
+ x.clearRect(0,0,w,h);x.textAlign='center';x.textBaseline='middle';
+ for(let i=0;i<50;i++){const q=(i*.137+t*(.02+i%5*.008))%1;x.globalAlpha=.55*Math.sin(q*3.14);x.fillStyle='#ff6f9a';x.font=`${8+i%4*4}px system-ui`;x.fillText(i%3?'✦':'♥',(i*97.3)%w+Math.sin(t+i)*12,h*(1-q))}
+ x.globalAlpha=1;
+ const at=o=>({k:back((t-.5-o.i*.9)/1.1),X:cx+o.p[0]*U+Math.sin(t*1.3+o.i)*U*.25,Y:cy+o.p[1]*U});
+ for(const o of roses){const g=ease((t-o.i*.9)/.8),a=at(o);if(!g)continue;
+  x.strokeStyle='#2f7d3a';x.lineWidth=U*.55;x.lineCap='round';x.beginPath();x.moveTo(cx,base+3*U);x.quadraticCurveTo(cx,cy+8*U,cx+(a.X-cx)*g,base+(a.Y-base)*g);x.stroke()}
+ for(let i=0;i<14;i++){const side=i%2?1:-1,g=ease((t-1-i*.3)/1);x.save();x.translate(cx+side*(4+i%7*1.6)*U,cy+(6-i%5*3.6)*U);x.rotate(side*(.5+i%3*.35));
+  x.scale(g,g);x.fillStyle=i%3?'#2e8b45':'#1f6b33';x.beginPath();x.ellipse(0,0,U*1.5,U*3.8,0,0,7);x.fill();x.restore()}
+ for(const o of roses){const a=at(o);if(t<.5+o.i*.9)continue;const d=o.p[2]*U*1.18*a.k*(pick===o?1.18:1);
+  x.save();x.translate(a.X,a.Y);x.rotate((1-a.k)*2+Math.sin(t+o.i)*.04);x.drawImage(o.img,-d/2,-d/2,d,d);x.restore()}
+ const gw=ease(t/1.2);x.globalAlpha=gw;
+ for(const side of[-1,1]){x.beginPath();x.moveTo(cx+side*13*U,cy+3*U);x.quadraticCurveTo(cx+side*5*U,cy+11*U,cx-side*4*U,cy+8*U);x.lineTo(cx-side*2.2*U,base+5*U);x.lineTo(cx+side*3.5*U,base+5*U);x.closePath();
+  x.fillStyle=side<0?'#f4d7e1':'#fbe8ee';x.shadowColor='#0008';x.shadowBlur=12;x.fill();x.shadowBlur=0}
+ x.font=`${5*U}px system-ui`;x.fillStyle='#fff';x.fillText('🎀',cx,base);
+ const done=t>12,n=done?11+Math.floor((t-12)/1.8):Math.floor(Math.max(0,t-.5)/.9),q=done?((t-12)/1.8)%1:(Math.max(0,t-.5)/.9)%1;
+ let word=W[n*7%W.length],al=t<.5?0:Math.min(1,q*5);
+ if(pick&&t-pickAt<2.5){word=W[pick.i*5%W.length];al=1}else pick=null;
+ x.globalAlpha=al;x.shadowColor='#ff2d62';x.shadowBlur=18;x.font=`800 ${3*U}px system-ui`;x.fillText(word,cx,cy-20*U,w*.92);
+ x.globalAlpha=ease((t-12)/1.5);x.fillStyle='#ffd9e3';x.font=`italic ${2.1*U}px Georgia,serif`;x.fillText('этот букет для тебя 💐',cx,base+8*U,w*.92);x.shadowBlur=0;x.globalAlpha=1;
+ requestAnimationFrame(frame);
+}
+let on=false;
+document.onclick=e=>{
+ if(!on){on=true;i.remove();build();addEventListener('resize',build);requestAnimationFrame(frame);return}
+ const near=roses.filter(o=>Math.hypot(e.clientX-w/2-o.p[0]*U,e.clientY-h*.45-o.p[1]*U)<3*U).pop();
+ if(near){pick=near;pickAt=(performance.now()-start)/1000}
+};
+</script></body></html>
