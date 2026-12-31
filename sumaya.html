@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Букет для Сумаи</title>
+<style>
+:root{color-scheme:dark}html,body{margin:0;height:100%;background:#000;overflow:hidden;font:14px Menlo,monospace;color:#fff}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#i{position:fixed;left:24px;right:24px;top:32%}
+p{min-height:1.4em;margin:12px 0}
+button{background:#6d0020;border:1px solid #ff2d55;color:#fff;font:bold 14px Menlo,monospace;padding:14px 26px;box-shadow:0 0 24px #ff003c66}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="i"><p style="text-align:center">Сумая, для тебя есть подарок</p><button style="display:block;margin:auto" id="go">💐 ОТКРЫТЬ БУКЕТ</button></div>
+<script>
+const W=["Красотка", "Милашка", "Куколка", "Богиня", "Принцесса", "Очаровашка", "Шикарная", "Великолепная", "Безупречная", "Нежная", "Яркая", "Прекрасная", "Восхитительная", "Обворожительная", "Неповторимая", "Солнечная", "Роскошная", "Изумительная", "Грациозная", "Обаятельная", "Ангельская", "Волшебная", "Чудесная", "Стильная", "Элегантная", "Невероятная", "Бесподобная", "Привлекательная", "Лучезарная", "Нежнейшая", "Сладкая", "Драгоценная", "Утончённая", "Идеальная", "Незабываемая", "Очаровательная", "Ослепительная", "Прелестная", "Милая", "Любимая", "Желанная", "Замечательная", "Фантастическая", "Уникальная", "Сказочная", "Неподражаемая", "Эстетичная", "Обалденная", "Роскошнейшая", "Цветочек", "Солнышко", "Звёздочка", "Ласточка", "Красавица", "Совершенство", "Вдохновение", "Сияние", "Мечта", "Восторг", "❤️", "✨"];
+const x=c.getContext('2d');let w,h,U,cells,layer,lx,glow,start,done=0,r;
+const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+function rose(hue){
+ const s=document.createElement('canvas');s.width=s.height=420;const g=s.getContext('2d');g.translate(210,210);
+ [[7,200,0],[6,166,.45],[6,134,1],[5,104,.2],[5,76,.8],[4,52,1.5],[3,30,.5]].forEach(([k,R,o],l)=>{
+  for(let i=0;i<k;i++){g.save();g.rotate(o+i*6.2832/k+Math.random()*.15);const a=3.4/k*R;
+   g.beginPath();g.moveTo(0,0);g.bezierCurveTo(a,-R*.15,a*1.05,-R*.95,a*.3,-R);g.quadraticCurveTo(0,-R*.9,-a*.3,-R);g.bezierCurveTo(-a*1.05,-R*.95,-a,-R*.15,0,0);
+   const gr=g.createRadialGradient(0,0,R*.3,0,0,R);gr.addColorStop(0,`hsl(${hue},90%,18%)`);gr.addColorStop(.7,`hsl(${hue},90%,42%)`);gr.addColorStop(1,`hsl(${hue},95%,60%)`);
+   g.fillStyle=gr;g.fill();g.strokeStyle='#ffe3ee';g.lineWidth=8;g.stroke();g.restore()}
+ });
+ return s;
+}
+const POS=[[0,-12,9],[-8,-8,8.4],[8,-8,8.4],[-4,-2,8.6],[4,-2,8.6],[-10.5,0,7],[10.5,0,7],[0,3.5,8]];
+const HUE=[340,330,352,345,325,355,335,348];
+function build(){
+ r=Math.min(devicePixelRatio,3);w=innerWidth;h=innerHeight;c.width=w*r;c.height=h*r;x.setTransform(r,0,0,r,0,0);
+ U=Math.min(w/32,h/56);const cell=U*.29,cx=w/2,cy=h*.42;
+ const src=document.createElement('canvas');src.width=Math.ceil(w/cell);src.height=Math.ceil(h/cell);
+ const g=src.getContext('2d',{willReadFrequently:true});g.scale(src.width/w,src.height/h);
+ g.strokeStyle='#2f9a48';g.lineWidth=U*.6;
+ for(const[a,b]of POS){g.beginPath();g.moveTo(cx,cy+14*U);g.quadraticCurveTo(cx,cy+6*U,cx+a*U,cy+b*U);g.stroke()}
+ for(let i=0;i<10;i++){const side=i%2?1:-1;g.save();g.translate(cx+side*(5+i%4*2.2)*U,cy+(6-i%5*3)*U);g.rotate(side*(.6+i%3*.3));g.fillStyle=i%3?'#2fa04c':'#1f7a38';g.beginPath();g.ellipse(0,0,U*1.5,U*4,0,0,7);g.fill();g.restore()}
+ for(const side of[-1,1]){g.beginPath();g.moveTo(cx+side*13*U,cy+2*U);g.quadraticCurveTo(cx+side*5*U,cy+10*U,cx-side*3*U,cy+7*U);g.lineTo(cx-side*2*U,cy+17*U);g.lineTo(cx+side*4*U,cy+17*U);g.closePath();g.fillStyle=side<0?'#e8a9c0':'#ffd3e2';g.fill()}
+ POS.forEach(([a,b,d],i)=>g.drawImage(rose(HUE[i]),cx+(a-d*.6)*U,cy+(b-d*.6)*U,d*1.2*U,d*1.2*U));
+ const data=g.getImageData(0,0,src.width,src.height).data;
+ let text='',n=0;const order=[...W].filter(v=>v.length>2);
+ while(text.length<src.width*src.height){text+=(n%6==5?'Сумая':order[(n*7)%order.length]).toLowerCase()+'·';n++}
+ cells=[];let k=0;
+ for(let j=0;j<src.height;j++)for(let i=0;i<src.width;i++){const p=(j*src.width+i)*4;if(data[p+3]<120)continue;
+  const X=(i+.5)*cell,Y=(j+.5)*cell,boost=v=>Math.min(255,v*1.12+14|0);
+  cells.push({X,Y,ch:text[k++],col:`rgb(${boost(data[p])},${boost(data[p+1])},${boost(data[p+2])})`,d:Math.hypot(X-cx,Y-cy-14*U)/(34*U)*6+Math.random()})}
+ cells.sort((a,b)=>a.d-b.d);done=0;
+ layer=document.createElement('canvas');layer.width=c.width;layer.height=c.height;lx=layer.getContext('2d');lx.scale(r,r);
+ lx.font=`bold ${cell*1.45}px Menlo,monospace`;lx.textAlign='center';lx.textBaseline='middle';
+ glow=document.createElement('canvas');glow.width=Math.ceil(w/9);glow.height=Math.ceil(h/9);
+}
+function frame(now){
+ start??=now;const t=(now-start)/1000,cx=w/2,cy=h*.42;
+ while(done<cells.length&&cells[done].d<t){const o=cells[done++];lx.fillStyle=o.col;lx.fillText(o.ch,o.X,o.Y)}
+ const gg=glow.getContext('2d');gg.clearRect(0,0,glow.width,glow.height);gg.drawImage(layer,0,0,glow.width,glow.height);
+ x.clearRect(0,0,w,h);x.globalAlpha=.55;x.drawImage(glow,0,0,w,h);x.globalAlpha=1;x.drawImage(layer,0,0,w,h);
+ x.textAlign='center';x.textBaseline='middle';
+ for(let i=0;i<50;i++){const q=(i*.137+t*(.02+i%5*.008))%1;x.globalAlpha=.6*Math.sin(q*3.14);x.fillStyle='#ff8fb0';x.font=`${5+i%4*3}px system-ui`;x.fillText(i%3?'✦':'♥',(i*97.3)%w,h*(1-q))}
+ x.globalAlpha=1;x.shadowColor='#ff2d62';x.shadowBlur=14;x.fillStyle='#ffd9e8';
+ x.font=`${2.2*U}px Menlo,monospace`;x.fillText('для тебя, Сумая 🌸'.slice(0,t*7|0),cx,cy-21*U,w*.94);
+ x.globalAlpha=Math.min(1,(t/1.8%1)*5);x.fillStyle='#fff';x.font=`800 ${2.4*U}px system-ui`;x.fillText(W[Math.floor(t/1.8)*7%W.length],cx,cy+20.5*U,w*.92);
+ x.globalAlpha=1;x.shadowBlur=0;
+ requestAnimationFrame(frame);
+}
+let on=false;
+document.onclick=()=>{if(on)return;on=true;i.remove();build();addEventListener('resize',build);requestAnimationFrame(frame)};
+</script></body></html>
